@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>revoltex | Car Rental</title>
+        <link rel="stylesheet" href="css/style.css" />
+        <script src="js/app.js" defer></script>
+        <script src="js/customer.js" defer></script>
+        <script src="js/admin.js" defer></script>
+    </head>
+    <body>
+        <header class="topbar">
+            <div class="nav-wrap">
+                <button class="brand" id="home-button" type="button">
+                    revoltex<span>.</span><small>CAR RENTAL</small>
+                </button>
+                <nav aria-label="Main navigation">
+                    <button data-page="browse" class="nav-link customer-nav">
+                        Explore cars
+                    </button>
+                    <button
+                        data-page="bookings"
+                        class="nav-link"
+                        id="bookings-nav"
+                        hidden
+                    >
+                        My reservations
+                    </button>
+                    <button data-page="fleet" class="nav-link admin-nav" hidden>
+                        Fleet
+                    </button>
+                    <button
+                        data-page="bookings"
+                        class="nav-link admin-nav"
+                        id="operations-nav"
+                        hidden
+                    >
+                        Reservations
+                    </button>
+                    <button
+                        data-page="reports"
+                        class="nav-link admin-nav"
+                        hidden
+                    >
+                        Reports
+                    </button>
+                </nav>
+                <div class="account-bar">
+                    <span id="user-name" hidden></span>
+                    <button id="login-button" class="button button-dark">
+                        Sign in
+                    </button>
+                    <button
+                        id="logout-button"
+                        class="button button-outline"
+                        hidden
+                    >
+                        Sign out
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <section id="browse-page" class="page">
+                <div class="hero">
+                    <div class="hero-content">
+                        <span class="eyebrow">revoltex / GLOBAL RENTALS</span>
+                        <h1>Your next drive<br />starts here<span>.</span></h1>
+                        <p>
+                            Find the right car, choose your dates, and pick up
+                            at any of our four offices.
+                        </p>
+                        <div class="hero-locations">
+                            <span>Alexandria</span><span>Cairo</span
+                            ><span>Dubai</span><span>London</span>
+                        </div>
+                    </div>
+                    <div class="hero-mark" aria-hidden="true">
+                        revo<span>.</span>
+                    </div>
+                </div>
+
+                <form id="search-form" class="search-panel">
+                    <div class="search-primary">
+                        <label
+                            >Pickup office<select
+                                name="office_id"
+                                class="office-select"
+                            >
+                                <option value="">All offices</option>
+                            </select></label
+                        >
+                        <label
+                            >Pickup date<input
+                                name="start_date"
+                                type="date"
+                                required
+                        /></label>
+                        <label
+                            >Return date<input
+                                name="end_date"
+                                type="date"
+                                required
+                        /></label>
+                        <button class="button button-dark" type="submit">
+                            Search availability
+                            <span aria-hidden="true">→</span>
+                        </button>
+                    </div>
+                    <div class="filter-row">
+                        <label
+                            >Search by<select id="spec-field">
+                                <option value="">Any specification</option>
+                                <option value="brand">Brand</option>
+                                <option value="model">Model</option>
+                                <option value="plate">Plate ID</option>
+                                <option value="model_year">Year</option>
+                                <option value="body_type">Body type</option>
+                                <option value="transmission">
+                                    Transmission
+                                </option>
+                                <option value="fuel">Fuel</option>
+                                <option value="seats">Seats</option>
+                                <option value="color">Color</option>
+                                <option value="daily_rate">
+                                    Daily rate ($)
+                                </option>
+                            </select></label
+                        >
+                        <label
+                            >Keyword<input
+                                id="spec-keyword"
+                                type="search"
+                                placeholder="e.g. BMW, 2024, Automatic"
+                        /></label>
+                        <label
+                            >Max price / day ($)<input
+                                id="max-rate"
+                                type="number"
+                                min="1"
+                                step="1"
+                                placeholder="Any price"
+                        /></label>
+                        <button
+                            type="button"
+                            class="text-button"
+                            id="clear-filters"
+                        >
+                            Clear filters
+                        </button>
+                    </div>
+                </form>
+                <div class="section-heading">
+                    <div>
+                        <h2>Available cars</h2>
+                        <p id="search-summary" class="muted">
+                            Choose dates to find a car.
+                        </p>
+                    </div>
+                    <label class="sort-label"
+                        >Sort by<select id="sort-cars">
+                            <option value="default">Recommended</option>
+                            <option value="low">Price: low to high</option>
+                            <option value="high">Price: high to low</option>
+                        </select></label
+                    >
+                </div>
+                <div id="car-grid" class="car-grid" aria-live="polite"></div>
+                <p class="empty" id="car-empty" hidden>
+                    No cars match your search. Try other dates or filters.
+                </p>
+            </section>
+
+            <section id="bookings-page" class="page" hidden>
+                <div class="page-heading">
+                    <div>
+                        <span class="eyebrow">RESERVATIONS</span>
+                        <h1 id="booking-title">My reservations</h1>
+                        <p id="booking-subtitle" class="muted">
+                            Manage your upcoming and previous rentals.
+                        </p>
+                    </div>
+                    <button class="button button-outline" id="reload-bookings">
+                        Refresh
+                    </button>
+                </div>
+                <div id="booking-stats" class="stats" hidden>
+                    <article class="stat">
+                        <span>Total reservations</span
+                        ><strong id="booking-total">0</strong>
+                    </article>
+                    <article class="stat">
+                        <span>Awaiting pickup</span
+                        ><strong id="booking-reserved">0</strong>
+                    </article>
+                    <article class="stat">
+                        <span>On the road</span
+                        ><strong id="booking-picked">0</strong>
+                    </article>
+                </div>
+                <div class="panel table-wrap">
+                    <div class="table-toolbar">
+                        <label
+                            >Filter status
+                            <select id="booking-filter">
+                                <option value="">All states</option>
+                                <option>Reserved</option>
+                                <option>Picked up</option>
+                                <option>Returned</option>
+                                <option>Cancelled</option>
+                            </select></label
+                        >
+                    </div>
+                    <table id="booking-table">
+                        <thead></thead>
+                        <tbody></tbody>
+                    </table>
+                    <p class="empty" id="booking-empty" hidden>
+                        No reservations found.
+                    </p>
+                </div>
+            </section>
+
+            <section id="fleet-page" class="page" hidden>
+                <div class="page-heading">
+                    <div>
+                        <span class="eyebrow">FLEET MANAGEMENT</span>
+                        <h1>Vehicle fleet</h1>
+                        <p class="muted">
+                            Register cars and manage availability across all
+                            offices.
+                        </p>
+                    </div>
+                    <button id="add-car-button" class="button button-dark">
+                        + Add car
+                    </button>
+                </div>
+                <div class="stats">
+                    <article class="stat">
+                        <span>Total cars</span
+                        ><strong id="fleet-total">0</strong>
+                    </article>
+                    <article class="stat">
+                        <span>Active</span><strong id="fleet-active">0</strong>
+                    </article>
+                    <article class="stat">
+                        <span>Rented</span><strong id="fleet-rented">0</strong>
+                    </article>
+                    <article class="stat">
+                        <span>Out of service</span
+                        ><strong id="fleet-out">0</strong>
+                    </article>
+                </div>
+                <div class="panel table-wrap">
+                    <div class="table-toolbar">
+                        <label
+                            >Find a vehicle<input
+                                type="search"
+                                id="fleet-search"
+                                placeholder="Brand, model, plate or office" /></label
+                        ><label
+                            >Status<select id="fleet-filter">
+                                <option value="">All statuses</option>
+                                <option>Active</option>
+                                <option>Rented</option>
+                                <option>Out of service</option>
+                            </select></label
+                        >
+                    </div>
+                    <table id="fleet-table">
+                        <thead></thead>
+                        <tbody></tbody>
+                    </table>
+                    <p id="fleet-empty" class="empty" hidden>No cars found.</p>
+                </div>
+            </section>
+
+            <section id="reports-page" class="page" hidden>
+                <div class="page-heading">
+                    <div>
+                        <span class="eyebrow">BUSINESS REPORTS</span>
+                        <h1>Reports</h1>
+                        <p class="muted">
+                            Select a report and set its parameters.
+                        </p>
+                    </div>
+                </div>
+                <div class="report-tabs">
+                    <button class="report-tab active" data-report="period">
+                        Reservation period
+                    </button>
+                    <button class="report-tab" data-report="status">
+                        Car status by day
+                    </button>
+                    <button class="report-tab" data-report="customer">
+                        Customer history
+                    </button>
+                    <button class="report-tab" data-report="payments">
+                        Daily payments
+                    </button>
+                </div>
+                <form id="report-form" class="panel report-form">
+                    <div id="report-range" class="form-row">
+                        <label
+                            >From<input
+                                type="date"
+                                name="from"
+                                required /></label
+                        ><label
+                            >To<input type="date" name="to" required
+                        /></label>
+                    </div>
+                    <div id="report-day" hidden>
+                        <label
+                            >Date<input
+                                type="date"
+                                name="day"
+                                disabled
+                                required
+                        /></label>
+                    </div>
+                    <div id="report-customer" hidden>
+                        <label
+                            >Customer<select
+                                name="customer_id"
+                                id="customer-select"
+                                disabled
+                                required
+                            ></select
+                        ></label>
+                    </div>
+                    <button class="button button-dark" type="submit">
+                        Generate report →
+                    </button>
+                </form>
+                <div class="panel table-wrap">
+                    <div class="table-toolbar">
+                        <h3 id="report-title">Reservation period</h3>
+                        <span id="report-result" class="muted"
+                            >Choose parameters to run the report.</span
+                        >
+                    </div>
+                    <table id="report-table">
+                        <thead></thead>
+                        <tbody></tbody>
+                    </table>
+                    <p id="report-empty" class="empty" hidden>
+                        No records found for these parameters.
+                    </p>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <span class="footer-brand">revoltex.</span
+            ><span>Car Rental System · ANU Database Systems Project</span>
+        </footer>
+        <div id="toast" role="status" aria-live="polite" hidden></div>
+
+        <dialog id="account-dialog">
+            <div class="dialog-header">
+                <div>
+                    <span class="eyebrow">YOUR ACCOUNT</span>
+                    <h2 id="account-title">Welcome back</h2>
+                </div>
+                <button
+                    class="close-button"
+                    type="button"
+                    data-close="account-dialog"
+                    aria-label="Close"
+                >
+                    ×
+                </button>
+            </div>
+            <form id="account-form" class="dialog-form">
+                <p class="form-message" role="alert" hidden></p>
+                <div id="register-fields" hidden>
+                    <label
+                        >Full name<input
+                            name="full_name"
+                            maxlength="80"
+                            autocomplete="name"
+                            required
+                            disabled
+                    /></label>
+                    <label
+                        >Phone number<input
+                            type="tel"
+                            name="phone"
+                            maxlength="24"
+                            autocomplete="tel"
+                            required
+                            disabled
+                    /></label>
+                    <label
+                        >Country<input
+                            name="country"
+                            maxlength="60"
+                            autocomplete="country-name"
+                            required
+                            disabled
+                    /></label>
+                </div>
+                <label
+                    >Email address<input
+                        type="email"
+                        name="email"
+                        maxlength="120"
+                        autocomplete="email"
+                        required
+                /></label>
+                <label
+                    >Password<input
+                        type="password"
+                        name="password"
+                        minlength="6"
+                        autocomplete="current-password"
+                        required
+                /></label>
+                <button
+                    type="submit"
+                    class="button button-dark"
+                    id="account-submit"
+                >
+                    Sign in
+                </button>
+                <p class="muted switch-line">
+                    <span id="account-switch-text">New to revoltex?</span>
+                    <button
+                        type="button"
+                        class="text-button"
+                        id="account-switch"
+                    >
+                        Create account
+                    </button>
+                </p>
+            </form>
+        </dialog>
+        <dialog id="reserve-dialog">
+            <div class="dialog-header">
+                <div>
+                    <span class="eyebrow">CONFIRM RESERVATION</span>
+                    <h2 id="reserve-car-name"></h2>
+                </div>
+                <button
+                    class="close-button"
+                    type="button"
+                    data-close="reserve-dialog"
+                    aria-label="Close"
+                >
+                    ×
+                </button>
+            </div>
+            <form id="reserve-form" class="dialog-form">
+                <p class="form-message" role="alert" hidden></p>
+                <input type="hidden" name="car_id" /><input
+                    type="hidden"
+                    name="start_date"
+                /><input type="hidden" name="end_date" />
+                <div class="summary-box">
+                    <p id="reserve-office"></p>
+                    <p id="reserve-dates"></p>
+                    <p id="reserve-calculation"></p>
+                    <div class="summary-total">
+                        <span>Total</span><strong id="reserve-total"></strong>
+                    </div>
+                </div>
+                <p class="muted">
+                    Pay at the pickup office. Your reservation is confirmed
+                    after booking.
+                </p>
+                <button class="button button-dark" type="submit">
+                    Confirm reservation
+                </button>
+            </form>
+        </dialog>
+        <dialog id="car-dialog">
+            <div class="dialog-header">
+                <div>
+                    <span class="eyebrow">FLEET</span>
+                    <h2>Register a new car</h2>
+                </div>
+                <button
+                    type="button"
+                    class="close-button"
+                    data-close="car-dialog"
+                    aria-label="Close"
+                >
+                    ×
+                </button>
+            </div>
+            <form id="car-form" class="dialog-form">
+                <p class="form-message" role="alert" hidden></p>
+                <label
+                    >Office<select
+                        name="office_id"
+                        class="office-select"
+                        required
+                    >
+                        <option value="">Select office</option>
+                    </select></label
+                >
+                <div class="form-row">
+                    <label
+                        >Brand<input
+                            name="brand"
+                            required
+                            maxlength="40" /></label
+                    ><label
+                        >Model<input name="model" required maxlength="40"
+                    /></label>
+                </div>
+                <div class="form-row">
+                    <label
+                        >Plate ID<input
+                            name="plate"
+                            required
+                            maxlength="20" /></label
+                    ><label
+                        >Year<input
+                            name="model_year"
+                            type="number"
+                            min="1900"
+                            max="2100"
+                            required
+                    /></label>
+                </div>
+                <div class="form-row">
+                    <label
+                        >Body type<select name="body_type" required>
+                            <option>Sedan</option>
+                            <option>SUV</option>
+                            <option>Coupe</option>
+                            <option>Hatchback</option>
+                            <option>Van</option>
+                            <option>Convertible</option>
+                            <option>Pickup</option>
+                        </select></label
+                    ><label
+                        >Transmission<select name="transmission" required>
+                            <option>Automatic</option>
+                            <option>Manual</option>
+                        </select></label
+                    >
+                </div>
+                <div class="form-row">
+                    <label
+                        >Fuel<select name="fuel" required>
+                            <option>Petrol</option>
+                            <option>Diesel</option>
+                            <option>Electric</option>
+                            <option>Hybrid</option>
+                        </select></label
+                    ><label
+                        >Seats<input
+                            name="seats"
+                            type="number"
+                            min="1"
+                            max="20"
+                            required
+                    /></label>
+                </div>
+                <div class="form-row">
+                    <label
+                        >Color<input
+                            name="color"
+                            required
+                            maxlength="30" /></label
+                    ><label
+                        >Daily rate ($)<input
+                            name="daily_rate"
+                            type="number"
+                            min="1"
+                            max="999999"
+                            step="0.01"
+                            required
+                    /></label>
+                </div>
+                <button class="button button-dark" type="submit">
+                    Register car
+                </button>
+            </form>
+        </dialog>
+        <dialog id="payment-dialog">
+            <div class="dialog-header">
+                <div>
+                    <span class="eyebrow">PAYMENT</span>
+                    <h2>Record payment</h2>
+                </div>
+                <button
+                    class="close-button"
+                    type="button"
+                    data-close="payment-dialog"
+                    aria-label="Close"
+                >
+                    ×
+                </button>
+            </div>
+            <form id="payment-form" class="dialog-form">
+                <p class="form-message" role="alert" hidden></p>
+                <input type="hidden" name="reservation_id" />
+                <p id="payment-total" class="summary-total"></p>
+                <label
+                    >Payment method<select name="method" required>
+                        <option>Cash</option>
+                        <option>Card</option>
+                    </select></label
+                >
+                <button class="button button-dark" type="submit">
+                    Record full payment
+                </button>
+            </form>
+        </dialog>
+
+        <!-- JavaScript clones this template and fills the values from the database. -->
+        <template id="car-template">
+            <article class="car-card">
+                <div class="card-top">
+                    <span class="car-category"></span
+                    ><span class="card-year"></span>
+                </div>
+                <div class="car-card-body">
+                    <span class="car-brand"></span>
+                    <h3 class="car-model"></h3>
+                    <p class="car-office"></p>
+                    <div class="car-specs">
+                        <span class="car-transmission"></span
+                        ><span class="car-seats"></span
+                        ><span class="car-fuel"></span>
+                    </div>
+                    <p class="car-details"></p>
+                    <div class="card-bottom">
+                        <div>
+                            <strong class="car-rate"></strong
+                            ><span class="muted"> / day</span>
+                        </div>
+                        <button
+                            class="button button-dark reserve-button"
+                            type="button"
+                        >
+                            Reserve →
+                        </button>
+                    </div>
+                </div>
+            </article>
+        </template>
+        <template id="status-template"><span class="badge"></span></template>
+        <template id="action-template"
+            ><button
+                type="button"
+                class="button button-small button-outline"
+            ></button
+        ></template>
+    </body>
+</html>
